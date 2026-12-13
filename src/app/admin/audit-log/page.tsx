@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { PageHeader, StatusBadge } from "@/components/ui/Primitives";
+import { PaginationBar } from "@/components/PaginationBar";
 import { formatDateTimeID, roleLabel } from "@/lib/format";
 
 interface AuditRow {
@@ -18,17 +19,35 @@ interface AuditRow {
 
 export default function AdminAuditLogPage() {
   const [logs, setLogs] = useState<AuditRow[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 15;
   const [filterAction, setFilterAction] = useState("");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let active = true;
     setLoading(true);
-    const qs = filterAction ? `?action=${encodeURIComponent(filterAction)}` : "";
-    fetch(`/api/admin/audit-logs${qs}`, { cache: "no-store" })
+    const params = new URLSearchParams({
+      page: String(page),
+      pageSize: String(PAGE_SIZE),
+    });
+    if (filterAction) params.set("action", filterAction);
+
+    fetch(`/api/admin/audit-logs?${params.toString()}`, { cache: "no-store" })
       .then((r) => r.json())
-      .then((d) => setLogs(d.logs || []))
-      .finally(() => setLoading(false));
-  }, [filterAction]);
+      .then((d) => {
+        if (!active) return;
+        setLogs(d.logs || []);
+        setTotal(d.total ?? 0);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [filterAction, page]);
 
   return (
     <AppShell allowedRoles={["ADMIN"]}>
@@ -38,16 +57,21 @@ export default function AdminAuditLogPage() {
         action={
           <select
             value={filterAction}
-            onChange={(e) => setFilterAction(e.target.value)}
+            onChange={(e) => {
+              setFilterAction(e.target.value);
+              setPage(1);
+            }}
             className="px-3.5 py-2 rounded-lg border border-mist bg-white text-sm"
           >
-            <option value="">Semua Aktivitas</option>
+            <option value="">Semua Aktivitas ({total})</option>
             <option value="LOGIN_SUCCESS">LOGIN_SUCCESS</option>
             <option value="LOGIN_FAILED">LOGIN_FAILED</option>
             <option value="LOGIN_BLOCKED">LOGIN_BLOCKED</option>
             <option value="USER_CREATED">USER_CREATED</option>
             <option value="USER_UPDATED">USER_UPDATED</option>
+            <option value="PASSWORD_RESET_REQUESTED">PASSWORD_RESET_REQUESTED</option>
             <option value="PASSWORD_RESET_BY_ADMIN">PASSWORD_RESET_BY_ADMIN</option>
+            <option value="DAILY_CLOSING_EXECUTED">DAILY_CLOSING_EXECUTED</option>
             <option value="BACKUP_CREATED">BACKUP_CREATED</option>
             <option value="DATA_RESTORED">DATA_RESTORED</option>
           </select>
@@ -74,6 +98,12 @@ export default function AdminAuditLogPage() {
                     Memuat audit log...
                   </td>
                 </tr>
+              ) : logs.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-5 py-8 text-center text-slate-400">
+                    Tidak ada catatan audit log untuk filter ini.
+                  </td>
+                </tr>
               ) : (
                 logs.map((l) => (
                   <tr key={l.id} className="hover:bg-cloud/50">
@@ -93,13 +123,13 @@ export default function AdminAuditLogPage() {
                     <td className="px-4 py-3">
                       <StatusBadge status={l.action} />
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs text-slate-700">
+                    <td className="px-4 py-3 font-mono text-xs text-slate-700 whitespace-nowrap">
                       {l.targetType} {l.targetId ? `· ${l.targetId}` : ""}
                     </td>
                     <td className="px-4 py-3 font-mono text-[11px] text-slate-500 max-w-xs truncate">
                       {l.metadataJson ?? "-"}
                     </td>
-                    <td className="px-5 py-3 font-mono text-xs text-slate-500">
+                    <td className="px-5 py-3 font-mono text-xs text-slate-500 whitespace-nowrap">
                       {l.ipAddress ?? "-"}
                     </td>
                   </tr>
@@ -108,6 +138,13 @@ export default function AdminAuditLogPage() {
             </tbody>
           </table>
         </div>
+
+        <PaginationBar
+          page={page}
+          totalItems={total}
+          pageSize={PAGE_SIZE}
+          onPageChange={setPage}
+        />
       </div>
     </AppShell>
   );

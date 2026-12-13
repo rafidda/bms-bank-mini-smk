@@ -11,16 +11,23 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
   const action = searchParams.get("action") || undefined;
-  const limit = Math.min(Number(searchParams.get("limit") || 100), 250);
+  const page = Math.max(1, Number(searchParams.get("page") || 1));
+  const pageSize = Math.min(Math.max(5, Number(searchParams.get("pageSize") || 15)), 100);
 
-  const logs = await prisma.auditLog.findMany({
-    where: action ? { action } : undefined,
-    orderBy: { createdAt: "desc" },
-    take: limit,
-    include: {
-      user: { select: { userCode: true, username: true, fullName: true, role: true } },
-    },
-  });
+  const where = action ? { action } : undefined;
 
-  return NextResponse.json({ logs });
+  const [total, logs] = await Promise.all([
+    prisma.auditLog.count({ where }),
+    prisma.auditLog.findMany({
+      where,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+      include: {
+        user: { select: { userCode: true, username: true, fullName: true, role: true } },
+      },
+    }),
+  ]);
+
+  return NextResponse.json({ logs, total, page, pageSize });
 }

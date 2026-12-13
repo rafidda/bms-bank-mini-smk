@@ -1081,19 +1081,138 @@ async function main() {
     },
   });
 
-  // 8. Audit Logs realistis
-  await prisma.auditLog.createMany({
-    data: [
-      { userId: admin.id, action: "SYSTEM_INITIALIZED", targetType: "SYSTEM", targetId: "BMS-V1", ipAddress: "127.0.0.1", metadataJson: JSON.stringify({ school: "SMK Islamiyah" }), createdAt: new Date("2026-06-15T07:30:00Z") },
-      { userId: admin.id, action: "USER_CREATED", targetType: "USER", targetId: "GRU-001", ipAddress: "127.0.0.1", metadataJson: JSON.stringify({ username: "guru.pembina", role: "GURU_PEMBINA" }), createdAt: new Date("2026-06-15T07:45:00Z") },
-      { userId: admin.id, action: "USER_CREATED", targetType: "USER", targetId: "TLR-001", ipAddress: "127.0.0.1", metadataJson: JSON.stringify({ username: "teller.siswa1", role: "SISWA_TELLER" }), createdAt: new Date("2026-06-15T07:50:00Z") },
-      { userId: admin.id, action: "USER_CREATED", targetType: "USER", targetId: "TLR-002", ipAddress: "127.0.0.1", metadataJson: JSON.stringify({ username: "teller.siswa2", role: "SISWA_TELLER" }), createdAt: new Date("2026-06-15T07:55:00Z") },
-      { userId: guru.id, action: "PRODUCT_CREATED", targetType: "PRODUCT", targetId: "TAB-PRAKERIN", ipAddress: "127.0.0.1", metadataJson: JSON.stringify({ productSeqCode: "03" }), createdAt: new Date("2026-07-06T08:10:00Z") },
-      { userId: guru.id, action: "PRODUCT_CREATED", targetType: "PRODUCT", targetId: "TAB-QURBAN", ipAddress: "127.0.0.1", metadataJson: JSON.stringify({ productSeqCode: "04" }), createdAt: new Date("2026-07-13T08:10:00Z") },
-      { userId: teller1.id, action: "DAILY_CLOSING_EXECUTED", targetType: "BUSINESS_DAY", targetId: "2026-12-12", ipAddress: "127.0.0.1", metadataJson: JSON.stringify({ balanced: true }), createdAt: new Date("2026-12-12T15:30:00Z") },
-      { userId: teller1.id, action: "BACKUP_CREATED", targetType: "BACKUP", targetId: "BKP-20261212-001", ipAddress: "127.0.0.1", metadataJson: JSON.stringify({ type: "DAILY_AUTO" }), createdAt: new Date("2026-12-12T15:30:05Z") },
-    ],
-  });
+  // 8. Audit Logs realistis (histori inisialisasi 6 bulan + aktivitas intensif 6 minggu terakhir)
+  const auditRows: {
+    userId: number | null;
+    action: string;
+    targetType: string;
+    targetId: string | null;
+    ipAddress: string;
+    metadataJson: string;
+    createdAt: Date;
+  }[] = [
+    { userId: admin.id, action: "SYSTEM_INITIALIZED", targetType: "SYSTEM", targetId: "BMS-V1", ipAddress: "192.168.10.5", metadataJson: JSON.stringify({ school: "SMK Islamiyah" }), createdAt: new Date("2026-06-15T07:30:00Z") },
+    { userId: admin.id, action: "USER_CREATED", targetType: "USER", targetId: "GRU-001", ipAddress: "192.168.10.5", metadataJson: JSON.stringify({ username: "guru.pembina", role: "GURU_PEMBINA" }), createdAt: new Date("2026-06-15T07:45:00Z") },
+    { userId: admin.id, action: "USER_CREATED", targetType: "USER", targetId: "TLR-001", ipAddress: "192.168.10.5", metadataJson: JSON.stringify({ username: "teller.siswa1", role: "SISWA_TELLER" }), createdAt: new Date("2026-06-15T07:50:00Z") },
+    { userId: admin.id, action: "USER_CREATED", targetType: "USER", targetId: "TLR-002", ipAddress: "192.168.10.5", metadataJson: JSON.stringify({ username: "teller.siswa2", role: "SISWA_TELLER" }), createdAt: new Date("2026-06-15T07:55:00Z") },
+    { userId: guru.id, action: "PRODUCT_CREATED", targetType: "PRODUCT", targetId: "TAB-PRAKERIN", ipAddress: "192.168.10.12", metadataJson: JSON.stringify({ productSeqCode: "03" }), createdAt: new Date("2026-07-06T08:10:00Z") },
+    { userId: guru.id, action: "PRODUCT_CREATED", targetType: "PRODUCT", targetId: "TAB-QURBAN", ipAddress: "192.168.10.12", metadataJson: JSON.stringify({ productSeqCode: "04" }), createdAt: new Date("2026-07-13T08:10:00Z") },
+  ];
+
+  // Simulasi operasional 6 minggu terakhir (2 Nov s.d. 12 Des 2026)
+  const sixWeekStart = new Date("2026-11-02T00:00:00Z");
+  for (let offset = 0; offset <= 40; offset++) {
+    const dt = new Date(sixWeekStart);
+    dt.setUTCDate(dt.getUTCDate() + offset);
+    if (dt.getUTCDay() === 0) continue; // Minggu libur
+    const isoDay = dt.toISOString().slice(0, 10);
+    const compact = isoDay.replace(/-/g, "");
+    const activeTeller = offset % 2 === 0 ? teller1 : teller2;
+
+    auditRows.push({
+      userId: activeTeller.id,
+      action: "LOGIN_SUCCESS",
+      targetType: "USER",
+      targetId: activeTeller.userCode,
+      ipAddress: offset % 2 === 0 ? "192.168.10.21" : "192.168.10.22",
+      metadataJson: JSON.stringify({ role: "SISWA_TELLER" }),
+      createdAt: new Date(`${isoDay}T01:15:00Z`),
+    });
+
+    if (offset % 3 === 0) {
+      auditRows.push({
+        userId: guru.id,
+        action: "LOGIN_SUCCESS",
+        targetType: "USER",
+        targetId: guru.userCode,
+        ipAddress: "192.168.10.12",
+        metadataJson: JSON.stringify({ role: "GURU_PEMBINA" }),
+        createdAt: new Date(`${isoDay}T02:05:00Z`),
+      });
+    }
+
+    if (offset % 5 === 0) {
+      auditRows.push({
+        userId: admin.id,
+        action: "LOGIN_SUCCESS",
+        targetType: "USER",
+        targetId: admin.userCode,
+        ipAddress: "192.168.10.5",
+        metadataJson: JSON.stringify({ role: "ADMIN" }),
+        createdAt: new Date(`${isoDay}T03:20:00Z`),
+      });
+    }
+
+    if (offset === 10 || offset === 25) {
+      auditRows.push({
+        userId: tellerExpired.id,
+        action: "LOGIN_BLOCKED",
+        targetType: "USER",
+        targetId: tellerExpired.userCode,
+        ipAddress: "192.168.10.24",
+        metadataJson: JSON.stringify({ code: "ACCOUNT_EXPIRED" }),
+        createdAt: new Date(`${isoDay}T04:10:00Z`),
+      });
+    }
+
+    if (offset === 14 || offset === 31) {
+      auditRows.push({
+        userId: activeTeller.id,
+        action: "LOGIN_FAILED",
+        targetType: "USER",
+        targetId: activeTeller.userCode,
+        ipAddress: "192.168.10.21",
+        metadataJson: JSON.stringify({ reason: "INVALID_PASSWORD" }),
+        createdAt: new Date(`${isoDay}T01:12:00Z`),
+      });
+    }
+
+    if (offset === 18) {
+      auditRows.push({
+        userId: admin.id,
+        action: "USER_UPDATED",
+        targetType: "USER",
+        targetId: "TLR-002",
+        ipAddress: "192.168.10.5",
+        metadataJson: JSON.stringify({ editedBy: "ADM-001", note: "Perpanjangan masa aktif semester" }),
+        createdAt: new Date(`${isoDay}T05:00:00Z`),
+      });
+    }
+
+    if (offset === 29) {
+      auditRows.push({
+        userId: admin.id,
+        action: "PASSWORD_RESET_BY_ADMIN",
+        targetType: "USER",
+        targetId: "TLR-001",
+        ipAddress: "192.168.10.5",
+        metadataJson: JSON.stringify({ editedBy: "ADM-001", mustChangePassword: true }),
+        createdAt: new Date(`${isoDay}T04:45:00Z`),
+      });
+    }
+
+    auditRows.push({
+      userId: activeTeller.id,
+      action: "DAILY_CLOSING_EXECUTED",
+      targetType: "BUSINESS_DAY",
+      targetId: isoDay,
+      ipAddress: offset % 2 === 0 ? "192.168.10.21" : "192.168.10.22",
+      metadataJson: JSON.stringify({ balanced: true }),
+      createdAt: new Date(`${isoDay}T08:30:00Z`),
+    });
+
+    auditRows.push({
+      userId: activeTeller.id,
+      action: "BACKUP_CREATED",
+      targetType: "BACKUP",
+      targetId: `BKP-${compact}-AUTO`,
+      ipAddress: offset % 2 === 0 ? "192.168.10.21" : "192.168.10.22",
+      metadataJson: JSON.stringify({ type: "DAILY_AUTO" }),
+      createdAt: new Date(`${isoDay}T08:30:10Z`),
+    });
+  }
+
+  await prisma.auditLog.createMany({ data: auditRows });
 
   console.log(
     `[SELESAI] Seed BMS 6 bulan sukses! Nasabah: ${customers.length}, Rekening: ${accTracks.length}, Hari Operasional: ${businessDayRows.length}, Transaksi: ${txRows.length}, Kas 101: Rp ${cash101.toLocaleString("id-ID")}, Bank 102: Rp ${cash102.toLocaleString("id-ID")}`
