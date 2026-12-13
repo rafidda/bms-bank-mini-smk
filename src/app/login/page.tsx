@@ -403,9 +403,10 @@ export default function LoginPage() {
             <input
               type="password"
               required
+              autoComplete="off"
               value={recKey}
               onChange={(e) => setRecKey(e.target.value)}
-              placeholder="BMS-RECOVERY-..."
+              placeholder="Masukkan Master Recovery Key"
               className="w-full px-3 py-2 rounded-lg border border-mist text-sm"
             />
           </div>
