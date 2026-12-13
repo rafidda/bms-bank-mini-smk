@@ -126,11 +126,11 @@ export default function LoginPage() {
       <div className="flex-1 flex items-center justify-center py-8 w-full relative z-10">
         <div className="max-w-4xl w-full mx-auto bg-white border border-mist rounded-2xl shadow-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12">
           {/* Kiri: Visual Foto Siswa Sekolah Islami & Identitas Dual Logo */}
-          <div className="lg:col-span-6 relative min-h-[300px] lg:min-h-[540px] flex flex-col justify-between p-6 sm:p-7 text-white overflow-hidden">
+          <div className="lg:col-span-6 relative min-h-[390px] sm:min-h-[430px] lg:min-h-[540px] flex flex-col justify-between p-4 sm:p-6 lg:p-7 text-white overflow-hidden">
             <img
               src="/images/login-hero.jpg"
               alt="Kegiatan Belajar Siswa SMK Islamiyah"
-              className="absolute inset-0 w-full h-full object-cover object-center"
+              className="absolute inset-0 w-full h-full object-cover object-[50%_28%]"
             />
             <div
               className="absolute inset-0 pointer-events-none"
@@ -142,15 +142,15 @@ export default function LoginPage() {
             />
 
             {/* Dual Logo Resmi: SMK Islamiyah + BMS dengan pill semi-transparan */}
-            <div className="relative z-10 inline-flex items-center gap-3 bg-[#0B3B36]/42 backdrop-blur-md border border-white/20 rounded-2xl p-3 self-start shadow-md">
-              <div className="w-11 h-11 rounded-xl bg-white p-1 shadow-sm flex items-center justify-center shrink-0">
+            <div className="relative z-10 inline-flex items-center gap-2.5 sm:gap-3 bg-[#0B3B36]/42 backdrop-blur-md border border-white/20 rounded-xl sm:rounded-2xl p-2 sm:p-3 self-start shadow-md">
+              <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-white p-1 shadow-sm flex items-center justify-center shrink-0">
                 <img
                   src="/images/smk-islamiyah-logo.jpg"
                   alt="Logo SMK Islamiyah"
                   className="w-full h-full object-contain"
                 />
               </div>
-              <div className="w-11 h-11 rounded-xl bg-white p-1 shadow-sm flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-white p-1 shadow-sm flex items-center justify-center shrink-0">
                 <img
                   src="/images/bms-logo.jpg"
                   alt="Logo BMS"
@@ -158,18 +158,18 @@ export default function LoginPage() {
                 />
               </div>
               <div className="pr-1">
-                <div className="text-[11px] font-semibold uppercase tracking-widest text-teal-100 drop-shadow-sm">
+                <div className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-widest text-teal-100 drop-shadow-sm">
                   SMK Islamiyah
                 </div>
-                <div className="text-sm font-bold text-white leading-tight drop-shadow-sm">
+                <div className="text-xs sm:text-sm font-bold text-white leading-tight drop-shadow-sm">
                   Akuntansi &amp; Keuangan Lembaga
                 </div>
               </div>
             </div>
 
             {/* Blok Judul dengan Background Semi-Transparan (Frosted Glass) */}
-            <div className="relative z-10 mt-10 lg:mt-0 bg-[#0B3B36]/45 backdrop-blur-md border border-white/20 rounded-2xl p-5 shadow-lg space-y-2">
-              <h1 className="text-2xl sm:text-[26px] font-bold tracking-tight leading-snug text-white drop-shadow-sm">
+            <div className="relative z-10 mt-24 sm:mt-28 lg:mt-0 bg-[#0B3B36]/45 backdrop-blur-md border border-white/20 rounded-xl sm:rounded-2xl p-4 sm:p-5 shadow-lg space-y-1.5 sm:space-y-2">
+              <h1 className="text-xl sm:text-[26px] font-bold tracking-tight leading-snug text-white drop-shadow-sm">
                 BMS — Bank Mini SMK
               </h1>
               <p className="text-xs sm:text-sm text-white/95 leading-relaxed drop-shadow-sm">
