@@ -193,7 +193,7 @@ async function main() {
     },
   });
 
-  await prisma.user.create({
+  const tellerExpired = await prisma.user.create({
     data: {
       userCode: "TLR-003",
       username: "teller.expired",
