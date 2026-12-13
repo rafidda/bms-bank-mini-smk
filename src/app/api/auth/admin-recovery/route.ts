@@ -16,7 +16,7 @@ export async function POST(request: Request) {
     const ip = getClientIp(request);
 
     const expectedKey =
-      process.env.ADMIN_RECOVERY_KEY || "BMS-RECOVERY-ISLAMIYAH-2026";
+      process.env.ADMIN_RECOVERY_KEY || "BMS-RECOVERY-SMK-XYZ-2026";
 
     if (!username || !recoveryKey || newPassword.length < 8) {
       return NextResponse.json(
