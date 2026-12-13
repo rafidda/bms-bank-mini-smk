@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
@@ -72,7 +72,7 @@ export default function GuruSbbPage() {
         {/* Standar Neraca Kiri (Aktiva) vs Kanan (Pasiva) */}
         <SbbBalanceSheet
           accounts={rows}
-          title="Neraca Posisi Keuangan SBB — SMK Islamiyah"
+          title="Neraca Posisi Keuangan SBB — SMK XYZ"
         />
 
         {/* Rincian Akumulasi Mutasi Debit & Kredit */}

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
@@ -77,7 +77,7 @@ export default function GuruDashboardPage() {
     <AppShell allowedRoles={["GURU_PEMBINA"]}>
       <PageHeader
         title="Dashboard Keuangan"
-        subtitle="Analisis dana tabungan 6 bulan, komposisi produk, dan likuiditas kas SMK Islamiyah"
+        subtitle="Analisis dana tabungan 6 bulan, komposisi produk, dan likuiditas kas SMK XYZ"
         action={
           data && data.summary.pendingReversals > 0 ? (
             <Link

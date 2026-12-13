@@ -1,9 +1,9 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 
 /**
- * Custom Duotone Multi-Layer SVG Icons khusus BMS SMK Islamiyah.
+ * Custom Duotone Multi-Layer SVG Icons khusus BMS SMK XYZ.
  * Memberikan dimensi warna tosca, emerald, dan emas hangat agar dashboard terlihat hidup & khas perbankan.
  */
 export function VaultIcon({ className = "w-6 h-6" }: { className?: string }) {

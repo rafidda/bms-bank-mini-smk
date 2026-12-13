@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -129,7 +129,7 @@ export default function LoginPage() {
           <div className="lg:col-span-6 relative min-h-[390px] sm:min-h-[430px] lg:min-h-[540px] flex flex-col justify-between p-4 sm:p-6 lg:p-7 text-white overflow-hidden">
             <img
               src="/images/login-hero.jpg"
-              alt="Kegiatan Belajar Siswa SMK Islamiyah"
+              alt="Kegiatan Belajar Siswa SMK XYZ"
               className="absolute inset-0 w-full h-full object-cover object-[50%_28%]"
             />
             <div
@@ -141,12 +141,12 @@ export default function LoginPage() {
               }}
             />
 
-            {/* Dual Logo Resmi: SMK Islamiyah + BMS dengan pill semi-transparan */}
+            {/* Dual Logo Resmi: SMK XYZ + BMS dengan pill semi-transparan */}
             <div className="relative z-10 inline-flex items-center gap-2.5 sm:gap-3 bg-[#0B3B36]/42 backdrop-blur-md border border-white/20 rounded-xl sm:rounded-2xl p-2 sm:p-3 self-start shadow-md">
               <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-white p-1 shadow-sm flex items-center justify-center shrink-0">
                 <img
-                  src="/images/smk-islamiyah-logo.jpg"
-                  alt="Logo SMK Islamiyah"
+                  src="/images/smk-xyz-logo.jpg"
+                  alt="Logo SMK XYZ"
                   className="w-full h-full object-contain"
                 />
               </div>
@@ -159,7 +159,7 @@ export default function LoginPage() {
               </div>
               <div className="pr-1">
                 <div className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-widest text-teal-100 drop-shadow-sm">
-                  SMK Islamiyah
+                  SMK XYZ
                 </div>
                 <div className="text-xs sm:text-sm font-bold text-white leading-tight drop-shadow-sm">
                   Akuntansi &amp; Keuangan Lembaga
@@ -189,7 +189,7 @@ export default function LoginPage() {
               className="pointer-events-none select-none absolute inset-x-0 -bottom-20 flex items-end justify-center gap-4 opacity-[0.08]"
             >
               <img
-                src="/images/smk-islamiyah-logo.jpg"
+                src="/images/smk-xyz-logo.jpg"
                 alt=""
                 className="w-64 h-64 sm:w-72 sm:h-72 object-contain mix-blend-multiply shrink-0"
               />

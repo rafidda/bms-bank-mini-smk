@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useMemo, useState } from "react";
 import { BookOpen, ChevronRight, HelpCircle, Layers, ShieldCheck } from "lucide-react";
@@ -22,7 +22,7 @@ function getTopicsForRole(role: ClientUser["role"]): GuideTopic[] {
         id: "admin-users",
         group: "Panduan Menu",
         title: "Manajemen Pengguna & Masa Aktif",
-        summary: "Mengelola siklus hidup akun pengguna internal BMS SMK Islamiyah.",
+        summary: "Mengelola siklus hidup akun pengguna internal BMS SMK XYZ.",
         points: [
           "Tambahkan akun baru untuk Guru Pembina atau Siswa Teller; sistem otomatis menerbitkan kode permanen (ADM-XXX / GRU-XXX / TLR-XXX).",
           "Atur Masa Aktif (Aktif Mulai s.d. Berakhir Pada) untuk akun siswa praktik per semester. Akun yang melewati tanggal berakhir otomatis ditolak saat login.",
@@ -104,7 +104,7 @@ function getTopicsForRole(role: ClientUser["role"]): GuideTopic[] {
         summary: "Pemantauan closing harian dan pencetakan arsip fisik bertanda tangan.",
         points: [
           "Menu Laporan Lengkap menyediakan tab Transaksi & Rekening Koran, Neraca Saldo SBB, Kinerja Praktik Siswa Teller, dan Audit Jurnal Balik.",
-          "Ekspor PDF otomatis menyertakan Kop BMS SMK Islamiyah dan blok tanda tangan fisik Guru Pembina serta Petugas Teller untuk arsip sekolah.",
+          "Ekspor PDF otomatis menyertakan Kop BMS SMK XYZ dan blok tanda tangan fisik Guru Pembina serta Petugas Teller untuk arsip sekolah.",
           "Guru Pembina juga berwenang melakukan Backup dan Restore data.",
         ],
       },
@@ -209,8 +209,8 @@ export default function PanduanPage() {
         title="Panduan Pengguna"
         subtitle={
           user
-            ? `Dokumentasi operasional khusus ${roleLabel(user.role)} dan prinsip akuntansi BMS SMK Islamiyah`
-            : "Panduan operasional BMS SMK Islamiyah"
+            ? `Dokumentasi operasional khusus ${roleLabel(user.role)} dan prinsip akuntansi BMS SMK XYZ`
+            : "Panduan operasional BMS SMK XYZ"
         }
       />
 

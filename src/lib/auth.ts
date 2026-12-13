@@ -1,4 +1,4 @@
-import { SignJWT, jwtVerify } from "jose";
+﻿import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
@@ -10,7 +10,7 @@ const COOKIE_NAME = "bms_session";
 function getJwtSecret(): Uint8Array {
   const secret =
     process.env.JWT_SECRET ||
-    "bms-smk-islamiyah-fallback-secret-key-2026-mppl";
+    "BMS-SMK-XYZ-fallback-secret-key-2026-mppl";
   return new TextEncoder().encode(secret);
 }
 

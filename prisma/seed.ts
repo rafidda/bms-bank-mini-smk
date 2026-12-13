@@ -1,4 +1,4 @@
-import { PrismaClient, UserRole } from "@prisma/client";
+﻿import { PrismaClient, UserRole } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 
@@ -105,7 +105,7 @@ const STAFF_SEEDS = [
 ];
 
 async function main() {
-  console.log("Memulai seeding skala penuh (6 bulan, 550+ transaksi) BMS SMK Islamiyah...");
+  console.log("Memulai seeding skala penuh (6 bulan, 550+ transaksi) BMS SMK XYZ...");
 
   // Bersihkan urutan FK
   await prisma.reversalRequest.deleteMany();
@@ -238,7 +238,7 @@ async function main() {
       category: "ASSET",
       normalBalance: "DEBIT",
       isSystemLocked: true,
-      description: "Uang tunai fisik di loket dan brankas BMS SMK Islamiyah",
+      description: "Uang tunai fisik di loket dan brankas BMS SMK XYZ",
       createdById: guru.id,
     },
   });
@@ -260,7 +260,7 @@ async function main() {
       category: "LIABILITY",
       normalBalance: "CREDIT",
       isSystemLocked: false,
-      description: "Simpanan tabungan reguler siswa, guru, dan staf SMK Islamiyah",
+      description: "Simpanan tabungan reguler siswa, guru, dan staf SMK XYZ",
       createdById: guru.id,
     },
   });
@@ -289,11 +289,11 @@ async function main() {
   const sbb204 = await prisma.sbbAccount.create({
     data: {
       code: "204",
-      name: "Tabungan Qurban & Sosial Islamiyah",
+      name: "Tabungan Qurban & Sosial Sekolah",
       category: "LIABILITY",
       normalBalance: "CREDIT",
       isSystemLocked: false,
-      description: "Simpanan partisipasi ibadah Qurban dan dana sosial SMK Islamiyah",
+      description: "Simpanan partisipasi ibadah Qurban dan dana sosial SMK XYZ",
       createdById: guru.id,
     },
   });
@@ -353,12 +353,12 @@ async function main() {
     data: {
       code: "TAB-QURBAN",
       productSeqCode: "04",
-      name: "Tabungan Qurban & Sosial Islamiyah",
+      name: "Tabungan Qurban & Sosial Sekolah",
       sbbAccountId: sbb204.id,
       minInitialDeposit: 15000,
       minBalance: 15000,
       allowWithdrawal: false,
-      description: "Tabungan kolektif Qurban Idul Adha warga SMK Islamiyah",
+      description: "Tabungan kolektif Qurban Idul Adha warga SMK XYZ",
       createdById: guru.id,
     },
   });
@@ -385,7 +385,7 @@ async function main() {
         customerType: c.type,
         classOrUnit: c.unit,
         phone: `0812100${String(10000 + i)}`,
-        address: "Lingkungan SMK Islamiyah, Tangerang Selatan",
+        address: "Lingkungan SMK XYZ, Tangerang Selatan",
         registeredById: guru.id,
         updatedById: guru.id,
       },
@@ -1035,7 +1035,7 @@ async function main() {
   // 7. Buat Snapshot Backup Harian terakhir (ber-SHA-256 penuh!)
   const snapshotData = {
     version: "1.0",
-    system: "BMS-SMK-ISLAMIYAH",
+    system: "BMS-SMK-XYZ",
     capturedAt: "2026-12-12T15:30:05Z",
     businessDate: "2026-12-12",
     tables: {
@@ -1091,7 +1091,7 @@ async function main() {
     metadataJson: string;
     createdAt: Date;
   }[] = [
-    { userId: admin.id, action: "SYSTEM_INITIALIZED", targetType: "SYSTEM", targetId: "BMS-V1", ipAddress: "192.168.10.5", metadataJson: JSON.stringify({ school: "SMK Islamiyah" }), createdAt: new Date("2026-06-15T07:30:00Z") },
+    { userId: admin.id, action: "SYSTEM_INITIALIZED", targetType: "SYSTEM", targetId: "BMS-V1", ipAddress: "192.168.10.5", metadataJson: JSON.stringify({ school: "SMK XYZ" }), createdAt: new Date("2026-06-15T07:30:00Z") },
     { userId: admin.id, action: "USER_CREATED", targetType: "USER", targetId: "GRU-001", ipAddress: "192.168.10.5", metadataJson: JSON.stringify({ username: "guru.pembina", role: "GURU_PEMBINA" }), createdAt: new Date("2026-06-15T07:45:00Z") },
     { userId: admin.id, action: "USER_CREATED", targetType: "USER", targetId: "TLR-001", ipAddress: "192.168.10.5", metadataJson: JSON.stringify({ username: "teller.siswa1", role: "SISWA_TELLER" }), createdAt: new Date("2026-06-15T07:50:00Z") },
     { userId: admin.id, action: "USER_CREATED", targetType: "USER", targetId: "TLR-002", ipAddress: "192.168.10.5", metadataJson: JSON.stringify({ username: "teller.siswa2", role: "SISWA_TELLER" }), createdAt: new Date("2026-06-15T07:55:00Z") },

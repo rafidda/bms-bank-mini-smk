@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useMemo, useState } from "react";
 import { Plus, Search, ShieldAlert, Wallet } from "lucide-react";
@@ -346,7 +346,7 @@ export default function GuruCustomersPage() {
       </div>
 
       {/* Modal Daftar Nasabah Baru */}
-      <Modal open={addCustOpen} onClose={() => setAddCustOpen(false)} title="Registrasi Nasabah Baru (SMK Islamiyah)">
+      <Modal open={addCustOpen} onClose={() => setAddCustOpen(false)} title="Registrasi Nasabah Baru (SMK XYZ)">
         <form onSubmit={handleCreateCustomer} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>

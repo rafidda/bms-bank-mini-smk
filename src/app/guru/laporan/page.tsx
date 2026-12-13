@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from "react";
 import { Download, FileSpreadsheet } from "lucide-react";
@@ -133,7 +133,7 @@ export default function GuruReportsPage() {
     } else if (tab === "teller") {
       exportTableToPdf({
         title: "LAPORAN KINERJA PRAKTIK SISWA TELLER",
-        subtitle: `SMK Islamiyah — ${periodeLabel}`,
+        subtitle: `SMK XYZ — ${periodeLabel}`,
         headers: ["Kode", "Nama Siswa Teller", "Jml Transaksi", "Total Setoran", "Total Penarikan", "Jurnal Balik"],
         rows: data.tellerPerformance.map((t) => [
           t.userCode,
@@ -149,7 +149,7 @@ export default function GuruReportsPage() {
     } else {
       exportTableToPdf({
         title: "LAPORAN AUDIT JURNAL BALIK (REVERSAL)",
-        subtitle: `SMK Islamiyah — ${periodeLabel}`,
+        subtitle: `SMK XYZ — ${periodeLabel}`,
         headers: ["Kode Req", "Tx Asal", "Nominal", "Jenis", "Status", "Teller", "Guru"],
         rows: data.reversals.map((r) => [
           r.requestCode,

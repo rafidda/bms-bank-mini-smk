@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -84,7 +84,7 @@ async function drawDualLogoHeader(
 ) {
   const pageWidth = doc.internal.pageSize.getWidth();
   const [schoolLogo, bmsLogo] = await Promise.all([
-    loadImageDataUrl("/images/smk-islamiyah-logo.jpg"),
+    loadImageDataUrl("/images/smk-xyz-logo.jpg"),
     loadImageDataUrl("/images/bms-logo.jpg"),
   ]);
 
@@ -176,7 +176,7 @@ function appendSignatureBlock(
 
 /**
  * SLIP BUKTI TRANSAKSI MINI — Ukuran 1/4 A4 (A6 Landscape: 148mm x 105mm)
- * Hemat kertas, dilengkapi Logo Sekolah SMK Islamiyah + Logo BMS.
+ * Hemat kertas, dilengkapi Logo Sekolah SMK XYZ + Logo BMS.
  */
 export async function downloadTransactionSlipPdf(slip: SlipData) {
   const doc = new jsPDF({
@@ -187,7 +187,7 @@ export async function downloadTransactionSlipPdf(slip: SlipData) {
 
   await drawDualLogoHeader(
     doc,
-    "BMS — BANK MINI SMK ISLAMIYAH",
+    "BMS — BANK MINI SMK XYZ",
     `BUKTI ${txTypeLabel(slip.txType).toUpperCase()} · ${slip.txCode}`,
     18
   );
@@ -276,7 +276,7 @@ export async function downloadTransactionSlipPdf(slip: SlipData) {
   doc.text("( .......................... )", 26, 99, { align: "center" });
   doc.text("( .......................... )", 118, 99, { align: "center" });
   doc.setFontSize(6.5);
-  doc.text("Slip Mini 1/4 A4 · Validasi Elektronik BMS SMK Islamiyah", 74, 102.5, {
+  doc.text("Slip Mini 1/4 A4 · Validasi Elektronik BMS SMK XYZ", 74, 102.5, {
     align: "center",
   });
 
@@ -292,7 +292,7 @@ export async function exportAccountStatementPdf(payload: StatementPdfPayload) {
 
   await drawDualLogoHeader(
     doc,
-    "BMS — BANK MINI SMK ISLAMIYAH",
+    "BMS — BANK MINI SMK XYZ",
     `REKENING KORAN NASABAH · PERIODE ${payload.periodLabel.toUpperCase()}`,
     25
   );
@@ -391,7 +391,7 @@ export async function exportTableToPdf(params: {
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
   await drawDualLogoHeader(
     doc,
-    `BMS — BANK MINI SMK ISLAMIYAH | ${params.title}`,
+    `BMS — BANK MINI SMK XYZ | ${params.title}`,
     params.subtitle,
     25
   );
@@ -431,7 +431,7 @@ export async function exportDailyCashCountPdf(params: {
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
   await drawDualLogoHeader(
     doc,
-    "BMS — BANK MINI SMK ISLAMIYAH",
+    "BMS — BANK MINI SMK XYZ",
     `BERITA ACARA TUTUP KAS HARIAN (CASH COUNT) · ${formatDateID(params.businessDate)}`,
     26
   );

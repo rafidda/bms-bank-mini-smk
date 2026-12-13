@@ -1,4 +1,4 @@
-import crypto from "crypto";
+﻿import crypto from "crypto";
 import { BackupType } from "@prisma/client";
 import { prisma } from "./prisma";
 import { toCompactDate } from "./format";
@@ -47,7 +47,7 @@ export async function createBackupSnapshot(params: {
 
   const snapshot = {
     version: "1.0",
-    system: "BMS-SMK-ISLAMIYAH",
+    system: "BMS-SMK-XYZ",
     capturedAt: new Date().toISOString(),
     businessDate: businessDate.toISOString().slice(0, 10),
     tables: {

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import Link from "next/link";
@@ -237,7 +237,7 @@ export function PersistentPortalLayout({ children }: { children: React.ReactNode
         <div className="min-h-screen bg-cloud flex items-center justify-center">
           <div className="flex items-center gap-3 text-tosca text-sm font-medium">
             <img src="/images/bms-logo.jpg" alt="BMS" className="w-8 h-8 rounded-lg object-contain animate-pulse" />
-            <span>Memuat BMS — Bank Mini SMK Islamiyah...</span>
+            <span>Memuat BMS — Bank Mini SMK XYZ...</span>
           </div>
         </div>
       </SessionContext.Provider>
@@ -288,7 +288,7 @@ export function PersistentPortalLayout({ children }: { children: React.ReactNode
                   BMS Bank Mini
                 </div>
                 <div className="text-[11px] text-teal-200/75 leading-tight">
-                  SMK Islamiyah
+                  SMK XYZ
                 </div>
               </div>
             </div>

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { PersistentPortalLayout } from "@/components/SessionContext";
 import "./globals.css";
@@ -10,7 +10,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "BMS — Bank Mini SMK Islamiyah",
+  title: "BMS — Bank Mini SMK XYZ",
   description:
     "Sistem Informasi Bank Mini untuk mendukung praktik transaksi perbankan siswa/siswi SMK.",
   icons: {
