@@ -176,7 +176,8 @@ export async function getSessionUser(): Promise<
         permissions,
       },
     };
-  } catch {
+  } catch (err) {
+    console.error("getSessionUser error:", err);
     return { user: null };
   }
 }

@@ -107,7 +107,7 @@ export async function executeDailyClosing(params: {
     });
 
     return { closedDay, nextDay, variance };
-  });
+  }, { maxWait: 10000, timeout: 25000 });
 
   // Otomatis capture Backup Harian pasca Closing!
   const backup = await createBackupSnapshot({

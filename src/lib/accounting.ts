@@ -2,6 +2,8 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
 import { toCompactDate } from "./format";
 
+const TX_OPTS = { maxWait: 10000, timeout: 25000 };
+
 export class BankingError extends Error {
   status: number;
   code: string;
@@ -223,7 +225,7 @@ export async function postDeposit(params: {
         balanceAfter: balAfter,
       },
     };
-  });
+  }, TX_OPTS);
 }
 
 export async function postWithdrawal(params: {
@@ -363,7 +365,7 @@ export async function postWithdrawal(params: {
         balanceAfter: balAfter,
       },
     };
-  });
+  }, TX_OPTS);
 }
 
 export async function postBankCashTransfer(params: {
@@ -440,7 +442,7 @@ export async function postBankCashTransfer(params: {
     });
 
     return { transaction: createdTx, journal };
-  });
+  }, TX_OPTS);
 }
 
 export async function postRektupTransferToSuspense(params: {
@@ -530,7 +532,7 @@ export async function postRektupTransferToSuspense(params: {
     });
 
     return { transaction: createdTx, journal };
-  });
+  }, TX_OPTS);
 }
 
 export async function createReversalRequest(params: {
@@ -598,7 +600,7 @@ export async function createReversalRequest(params: {
       },
       include: { originalTx: true },
     });
-  });
+  }, TX_OPTS);
 }
 
 export async function processReversalDecision(params: {
@@ -761,5 +763,5 @@ export async function processReversalDecision(params: {
       },
       include: { originalTx: true, reversalTx: true },
     });
-  });
+  }, TX_OPTS);
 }
