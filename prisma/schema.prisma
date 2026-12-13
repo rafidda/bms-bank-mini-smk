@@ -1,0 +1,404 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  GURU_PEMBINA
+  SISWA_TELLER
+}
+
+enum BackupType {
+  DAILY_AUTO
+  MANUAL
+  PRE_RESTORE
+}
+
+enum SbbCategory {
+  ASSET
+  LIABILITY
+  REVENUE
+  EXPENSE
+}
+
+enum NormalBalance {
+  DEBIT
+  CREDIT
+}
+
+enum CustomerType {
+  SISWA
+  GURU
+  STAF
+}
+
+enum AccountStatus {
+  ACTIVE
+  FROZEN
+  PENDING_CLOSE
+  CLOSED
+}
+
+enum BusinessDayStatus {
+  OPEN
+  CLOSED
+}
+
+enum TransactionType {
+  DEPOSIT
+  WITHDRAWAL
+  BANK_PLACEMENT
+  BANK_WITHDRAWAL
+  REKTUP_TRANSFER
+  REVERSAL
+}
+
+enum TransactionStatus {
+  POSTED
+  REVERSED
+}
+
+enum ReversalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id                 Int       @id @default(autoincrement())
+  userCode           String    @unique @map("user_code") @db.VarChar(20)
+  username           String    @unique @db.VarChar(50)
+  passwordHash       String    @map("password_hash") @db.VarChar(255)
+  fullName           String    @map("full_name") @db.VarChar(120)
+  role               UserRole
+  nisNip             String?   @map("nis_nip") @db.VarChar(30)
+  isActive           Boolean   @default(true) @map("is_active")
+  mustChangePassword Boolean   @default(false) @map("must_change_password")
+  validFrom          DateTime? @map("valid_from")
+  validUntil         DateTime? @map("valid_until")
+  lastLoginAt        DateTime? @map("last_login_at")
+  createdById        Int?      @map("created_by_id")
+  updatedById        Int?      @map("updated_by_id")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  createdBy          User?     @relation("UserCreatedBy", fields: [createdById], references: [id])
+  createdUsers       User[]    @relation("UserCreatedBy")
+  updatedBy          User?     @relation("UserUpdatedBy", fields: [updatedById], references: [id])
+  updatedUsers       User[]    @relation("UserUpdatedBy")
+
+  permissionOverrides       UserPermissionOverride[] @relation("OverrideTargetUser")
+  updatedRolePermissions    RolePermission[]         @relation("RolePermUpdatedBy")
+  updatedUserPermissions    UserPermissionOverride[] @relation("UserPermUpdatedBy")
+  auditLogs                 AuditLog[]
+  systemBackups             SystemBackup[]
+  createdSbbAccounts        SbbAccount[]
+  createdProducts           SavingProduct[]
+  registeredCustomers       Customer[]               @relation("CustomerRegisteredBy")
+  updatedCustomers          Customer[]               @relation("CustomerUpdatedBy")
+  openedAccounts            SavingAccount[]          @relation("AccountOpenedBy")
+  closedAccounts            SavingAccount[]          @relation("AccountClosedBy")
+  specialWithdrawalAccounts SavingAccount[]          @relation("AccountSpecialWithdrawalBy")
+  openedBusinessDays        BusinessDay[]            @relation("BusinessDayOpenedBy")
+  closedBusinessDays        BusinessDay[]            @relation("BusinessDayClosedBy")
+  tellerTransactions        Transaction[]
+  requestedReversals        ReversalRequest[]        @relation("ReversalRequestedBy")
+  reviewedReversals         ReversalRequest[]        @relation("ReversalReviewedBy")
+
+  @@map("users")
+}
+
+model Permission {
+  id          Int    @id @default(autoincrement())
+  code        String @unique @db.VarChar(60)
+  name        String @db.VarChar(100)
+  module      String @db.VarChar(50)
+  menuGroup   String @map("menu_group") @db.VarChar(50)
+  description String @db.VarChar(255)
+
+  rolePermissions RolePermission[]
+  userOverrides   UserPermissionOverride[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  id           Int      @id @default(autoincrement())
+  role         UserRole
+  permissionId Int      @map("permission_id")
+  isAllowed    Boolean  @default(true) @map("is_allowed")
+  updatedById  Int?     @map("updated_by_id")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  permission Permission @relation(fields: [permissionId], references: [id])
+  updatedBy  User?      @relation("RolePermUpdatedBy", fields: [updatedById], references: [id])
+
+  @@unique([role, permissionId])
+  @@map("role_permissions")
+}
+
+model UserPermissionOverride {
+  id           Int      @id @default(autoincrement())
+  userId       Int      @map("user_id")
+  permissionId Int      @map("permission_id")
+  isAllowed    Boolean  @map("is_allowed")
+  updatedById  Int?     @map("updated_by_id")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user       User       @relation("OverrideTargetUser", fields: [userId], references: [id])
+  permission Permission @relation(fields: [permissionId], references: [id])
+  updatedBy  User?      @relation("UserPermUpdatedBy", fields: [updatedById], references: [id])
+
+  @@unique([userId, permissionId])
+  @@map("user_permission_overrides")
+}
+
+model AuditLog {
+  id           Int      @id @default(autoincrement())
+  userId       Int?     @map("user_id")
+  action       String   @db.VarChar(80)
+  targetType   String   @map("target_type") @db.VarChar(50)
+  targetId     String?  @map("target_id") @db.VarChar(50)
+  ipAddress    String?  @map("ip_address") @db.VarChar(64)
+  metadataJson String?  @map("metadata_json") @db.Text
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([createdAt])
+  @@index([action])
+  @@map("audit_logs")
+}
+
+model SystemBackup {
+  id                Int        @id @default(autoincrement())
+  backupCode        String     @unique @map("backup_code") @db.VarChar(32)
+  backupType        BackupType @map("backup_type")
+  businessDate      DateTime   @map("business_date") @db.Date
+  recordSummaryJson String     @map("record_summary_json") @db.Text
+  payloadJson       String     @map("payload_json") @db.LongText
+  checksumSha256    String     @map("checksum_sha256") @db.VarChar(64)
+  sizeBytes         Int        @map("size_bytes")
+  notes             String?    @db.VarChar(255)
+  createdById       Int?       @map("created_by_id")
+  createdAt         DateTime   @default(now()) @map("created_at")
+
+  createdBy User? @relation(fields: [createdById], references: [id])
+
+  @@index([createdAt])
+  @@map("system_backups")
+}
+
+model SbbAccount {
+  id             Int           @id @default(autoincrement())
+  code           String        @unique @db.VarChar(16)
+  name           String        @db.VarChar(120)
+  category       SbbCategory
+  normalBalance  NormalBalance @map("normal_balance")
+  isSystemLocked Boolean       @default(false) @map("is_system_locked")
+  isActive       Boolean       @default(true) @map("is_active")
+  description    String?       @db.VarChar(255)
+  createdById    Int?          @map("created_by_id")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  createdBy          User?           @relation(fields: [createdById], references: [id])
+  savingProducts     SavingProduct[]
+  journalLines       JournalLine[]
+  targetTransactions Transaction[]   @relation("TransactionTargetSbb")
+
+  @@map("sbb_accounts")
+}
+
+model SavingProduct {
+  id                Int      @id @default(autoincrement())
+  code              String   @unique @db.VarChar(20)
+  productSeqCode    String   @unique @map("product_seq_code") @db.VarChar(2)
+  name              String   @db.VarChar(100)
+  sbbAccountId      Int      @map("sbb_account_id")
+  minInitialDeposit Decimal  @default(10000) @map("min_initial_deposit") @db.Decimal(15, 2)
+  minBalance        Decimal  @default(5000) @map("min_balance") @db.Decimal(15, 2)
+  allowWithdrawal   Boolean  @default(true) @map("allow_withdrawal")
+  description       String?  @db.VarChar(255)
+  isActive          Boolean  @default(true) @map("is_active")
+  createdById       Int?     @map("created_by_id")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  sbbAccount     SbbAccount      @relation(fields: [sbbAccountId], references: [id])
+  createdBy      User?           @relation(fields: [createdById], references: [id])
+  savingAccounts SavingAccount[]
+
+  @@map("saving_products")
+}
+
+model Customer {
+  id             Int          @id @default(autoincrement())
+  cifNumber      String       @unique @map("cif_number") @db.VarChar(24)
+  identityNumber String       @unique @map("identity_number") @db.VarChar(30)
+  fullName       String       @map("full_name") @db.VarChar(120)
+  customerType   CustomerType @map("customer_type")
+  classOrUnit    String       @map("class_or_unit") @db.VarChar(60)
+  phone          String?      @db.VarChar(25)
+  address        String?      @db.Text
+  isActive       Boolean      @default(true) @map("is_active")
+  registeredById Int?         @map("registered_by_id")
+  updatedById    Int?         @map("updated_by_id")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  registeredBy   User?           @relation("CustomerRegisteredBy", fields: [registeredById], references: [id])
+  updatedBy      User?           @relation("CustomerUpdatedBy", fields: [updatedById], references: [id])
+  savingAccounts SavingAccount[]
+
+  @@index([fullName])
+  @@map("customers")
+}
+
+model SavingAccount {
+  id                       Int           @id @default(autoincrement())
+  accountNumber            String        @unique @map("account_number") @db.VarChar(20)
+  schoolCode               String        @default("01") @map("school_code") @db.VarChar(2)
+  academicYear             String        @default("2026") @map("academic_year") @db.VarChar(4)
+  customerId               Int           @map("customer_id")
+  productId                Int           @map("product_id")
+  balance                  Decimal       @default(0) @db.Decimal(15, 2)
+  status                   AccountStatus @default(ACTIVE)
+  specialWithdrawalAllowed Boolean       @default(false) @map("special_withdrawal_allowed")
+  specialWithdrawalReason  String?       @map("special_withdrawal_reason") @db.VarChar(255)
+  specialWithdrawalById    Int?          @map("special_withdrawal_by_id")
+  closeReason              String?       @map("close_reason") @db.VarChar(255)
+  closedAt                 DateTime?     @map("closed_at")
+  closedById               Int?          @map("closed_by_id")
+  openedAt                 DateTime      @default(now()) @map("opened_at")
+  openedById               Int?          @map("opened_by_id")
+  createdAt                DateTime      @default(now()) @map("created_at")
+  updatedAt                DateTime      @updatedAt @map("updated_at")
+
+  customer            Customer      @relation(fields: [customerId], references: [id])
+  product             SavingProduct @relation(fields: [productId], references: [id])
+  openedBy            User?         @relation("AccountOpenedBy", fields: [openedById], references: [id])
+  closedBy            User?         @relation("AccountClosedBy", fields: [closedById], references: [id])
+  specialWithdrawalBy User?         @relation("AccountSpecialWithdrawalBy", fields: [specialWithdrawalById], references: [id])
+  transactions        Transaction[]
+
+  @@index([customerId])
+  @@index([productId])
+  @@map("saving_accounts")
+}
+
+model BusinessDay {
+  id                 Int               @id @default(autoincrement())
+  businessDate       DateTime          @unique @map("business_date") @db.Date
+  status             BusinessDayStatus @default(OPEN)
+  openingCashBalance Decimal           @default(0) @map("opening_cash_balance") @db.Decimal(15, 2)
+  systemClosingCash  Decimal?          @map("system_closing_cash") @db.Decimal(15, 2)
+  physicalCashCount  Decimal?          @map("physical_cash_count") @db.Decimal(15, 2)
+  cashVariance       Decimal?          @map("cash_variance") @db.Decimal(15, 2)
+  closingNotes       String?           @map("closing_notes") @db.Text
+  openedById         Int?              @map("opened_by_id")
+  closedById         Int?              @map("closed_by_id")
+  closedAt           DateTime?         @map("closed_at")
+  createdAt          DateTime          @default(now()) @map("created_at")
+
+  openedBy     User?         @relation("BusinessDayOpenedBy", fields: [openedById], references: [id])
+  closedBy     User?         @relation("BusinessDayClosedBy", fields: [closedById], references: [id])
+  transactions Transaction[]
+
+  @@map("business_days")
+}
+
+model Transaction {
+  id                    Int               @id @default(autoincrement())
+  txCode                String            @unique @map("tx_code") @db.VarChar(32)
+  businessDayId         Int               @map("business_day_id")
+  businessDate          DateTime          @map("business_date") @db.Date
+  txType                TransactionType   @map("tx_type")
+  savingAccountId       Int?              @map("saving_account_id")
+  targetSbbId           Int?              @map("target_sbb_id")
+  amount                Decimal           @db.Decimal(15, 2)
+  balanceBefore         Decimal?          @map("balance_before") @db.Decimal(15, 2)
+  balanceAfter          Decimal?          @map("balance_after") @db.Decimal(15, 2)
+  referenceNo           String?           @map("reference_no") @db.VarChar(60)
+  description           String            @db.VarChar(255)
+  status                TransactionStatus @default(POSTED)
+  isPostClosingReversal Boolean           @default(false) @map("is_post_closing_reversal")
+  reversedFromTxId      Int?              @map("reversed_from_tx_id")
+  tellerId              Int               @map("teller_id")
+  createdAt             DateTime          @default(now()) @map("created_at")
+
+  businessDay        BusinessDay       @relation(fields: [businessDayId], references: [id])
+  savingAccount      SavingAccount?    @relation(fields: [savingAccountId], references: [id])
+  targetSbb          SbbAccount?       @relation("TransactionTargetSbb", fields: [targetSbbId], references: [id])
+  reversedFromTx     Transaction?      @relation("TransactionReversalRef", fields: [reversedFromTxId], references: [id])
+  reversalChildren   Transaction[]     @relation("TransactionReversalRef")
+  teller             User              @relation(fields: [tellerId], references: [id])
+  journalEntry       JournalEntry?
+  reversalRequests   ReversalRequest[] @relation("OriginalTxReversal")
+  generatedReversals ReversalRequest[] @relation("ReversalTxGenerated")
+
+  @@index([businessDate])
+  @@index([savingAccountId])
+  @@index([tellerId])
+  @@map("transactions")
+}
+
+model JournalEntry {
+  id            Int      @id @default(autoincrement())
+  journalNo     String   @unique @map("journal_no") @db.VarChar(32)
+  transactionId Int      @unique @map("transaction_id")
+  businessDate  DateTime @map("business_date") @db.Date
+  description   String   @db.VarChar(255)
+  totalDebit    Decimal  @map("total_debit") @db.Decimal(15, 2)
+  totalCredit   Decimal  @map("total_credit") @db.Decimal(15, 2)
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  transaction Transaction   @relation(fields: [transactionId], references: [id])
+  lines       JournalLine[]
+
+  @@index([businessDate])
+  @@map("journal_entries")
+}
+
+model JournalLine {
+  id             Int     @id @default(autoincrement())
+  journalEntryId Int     @map("journal_entry_id")
+  sbbAccountId   Int     @map("sbb_account_id")
+  debit          Decimal @default(0) @db.Decimal(15, 2)
+  credit         Decimal @default(0) @db.Decimal(15, 2)
+  memo           String? @db.VarChar(255)
+
+  journalEntry JournalEntry @relation(fields: [journalEntryId], references: [id])
+  sbbAccount   SbbAccount   @relation(fields: [sbbAccountId], references: [id])
+
+  @@index([sbbAccountId])
+  @@map("journal_lines")
+}
+
+model ReversalRequest {
+  id            Int            @id @default(autoincrement())
+  requestCode   String         @unique @map("request_code") @db.VarChar(32)
+  originalTxId  Int            @map("original_tx_id")
+  requestedById Int            @map("requested_by_id")
+  reason        String         @db.Text
+  isPostClosing Boolean        @default(false) @map("is_post_closing")
+  status        ReversalStatus @default(PENDING)
+  reviewedById  Int?           @map("reviewed_by_id")
+  reviewNotes   String?        @map("review_notes") @db.Text
+  reversalTxId  Int?           @map("reversal_tx_id")
+  requestedAt   DateTime       @default(now()) @map("requested_at")
+  reviewedAt    DateTime?      @map("reviewed_at")
+
+  originalTx  Transaction  @relation("OriginalTxReversal", fields: [originalTxId], references: [id])
+  requestedBy User         @relation("ReversalRequestedBy", fields: [requestedById], references: [id])
+  reviewedBy  User?        @relation("ReversalReviewedBy", fields: [reviewedById], references: [id])
+  reversalTx  Transaction? @relation("ReversalTxGenerated", fields: [reversalTxId], references: [id])
+
+  @@index([status])
+  @@map("reversal_requests")
+}

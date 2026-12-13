@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #F4F9F8;
+    color: #0F172A;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.glass-header {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.login-bg {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(204, 251, 241, 0.72) 0%, transparent 45%),
+    radial-gradient(circle at 86% 20%, rgba(254, 249, 195, 0.65) 0%, transparent 42%),
+    radial-gradient(circle at 50% 90%, rgba(230, 247, 245, 0.8) 0%, transparent 50%),
+    #F4F9F8;
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-in {
+  animation: fadeSlideIn 180ms ease-out both;
+}
+
+.bms-card-interactive {
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.bms-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: rgba(15, 118, 110, 0.32);
+  box-shadow: 0 8px 22px -12px rgba(11, 59, 54, 0.16);
+}
