@@ -369,7 +369,9 @@ export async function postWithdrawal(params: {
 }
 
 export async function postBankCashTransfer(params: {
-  direction: "BANK_PLACEMENT" | "BANK_WITHDRAWAL";
+  direction?: "BANK_PLACEMENT" | "BANK_WITHDRAWAL";
+  sourceSbbCode?: string;
+  targetSbbCode?: string;
   amount: number;
   referenceNo: string;
   description: string;
@@ -379,42 +381,60 @@ export async function postBankCashTransfer(params: {
     throw new BankingError("Nominal mutasi kas harus lebih dari Rp 0.");
   }
   if (!params.referenceNo.trim()) {
-    throw new BankingError("Nomor bukti setor/tarik Bank Umum wajib diisi.");
+    throw new BankingError("Nomor bukti / referensi mutasi wajib diisi.");
+  }
+
+  const srcCode =
+    params.sourceSbbCode?.trim() ||
+    (params.direction === "BANK_WITHDRAWAL" ? "102" : "101");
+  const dstCode =
+    params.targetSbbCode?.trim() ||
+    (params.direction === "BANK_WITHDRAWAL" ? "101" : "102");
+
+  if (srcCode === dstCode) {
+    throw new BankingError("Akun SBB sumber dan tujuan tidak boleh sama.");
   }
 
   return prisma.$transaction(async (tx) => {
     const openDay = await getOpenBusinessDay(tx);
-    const sbb101 = await getSbbBalanceByCode("101", tx);
-    const sbb102 = await getSbbBalanceByCode("102", tx);
+    const [srcMeta, dstMeta] = await Promise.all([
+      tx.sbbAccount.findUnique({ where: { code: srcCode } }),
+      tx.sbbAccount.findUnique({ where: { code: dstCode } }),
+    ]);
 
-    if (params.direction === "BANK_PLACEMENT" && params.amount > sbb101.balance) {
+    if (!srcMeta || !srcMeta.isActive || srcMeta.category !== "ASSET") {
       throw new BankingError(
-        `Kas fisik sekolah (101) tidak mencukupi. Saldo saat ini Rp ${sbb101.balance.toLocaleString("id-ID")}.`
+        `Akun SBB sumber (${srcCode}) tidak valid atau bukan akun Aktiva aktif.`
       );
     }
-    if (params.direction === "BANK_WITHDRAWAL" && params.amount > sbb102.balance) {
+    if (!dstMeta || !dstMeta.isActive || dstMeta.category !== "ASSET") {
       throw new BankingError(
-        `Saldo Penempatan Bank Umum (102) tidak mencukupi. Saldo saat ini Rp ${sbb102.balance.toLocaleString("id-ID")}.`
+        `Akun SBB tujuan (${dstCode}) tidak valid atau bukan akun Aktiva aktif.`
       );
     }
+
+    const srcBal = await getSbbBalanceByCode(srcCode, tx);
+    if (params.amount > srcBal.balance) {
+      throw new BankingError(
+        `Saldo ${srcMeta.code} (${srcMeta.name}) tidak mencukupi. Saldo saat ini Rp ${srcBal.balance.toLocaleString("id-ID")}.`
+      );
+    }
+
+    const effectiveDirection: "BANK_PLACEMENT" | "BANK_WITHDRAWAL" =
+      dstCode === "101" ? "BANK_WITHDRAWAL" : "BANK_PLACEMENT";
 
     const { txCode, journalNo } = await generateTxAndJournalCodes(tx, openDay.businessDate);
     const desc =
       params.description.trim() ||
-      (params.direction === "BANK_PLACEMENT"
-        ? `Penempatan kas sekolah ke Bank Umum (Ref: ${params.referenceNo.trim()})`
-        : `Penarikan suplai kas dari Bank Umum (Ref: ${params.referenceNo.trim()})`);
-
-    const debitSbbId = params.direction === "BANK_PLACEMENT" ? sbb102.sbbId : sbb101.sbbId;
-    const creditSbbId = params.direction === "BANK_PLACEMENT" ? sbb101.sbbId : sbb102.sbbId;
+      `Mutasi ${srcMeta.code} (${srcMeta.name}) → ${dstMeta.code} (${dstMeta.name}) [Ref: ${params.referenceNo.trim()}]`;
 
     const createdTx = await tx.transaction.create({
       data: {
         txCode,
         businessDayId: openDay.id,
         businessDate: openDay.businessDate,
-        txType: params.direction,
-        targetSbbId: sbb102.sbbId,
+        txType: effectiveDirection,
+        targetSbbId: dstMeta.id,
         amount: params.amount,
         referenceNo: params.referenceNo.trim(),
         description: desc,
@@ -433,8 +453,8 @@ export async function postBankCashTransfer(params: {
         totalCredit: params.amount,
         lines: {
           create: [
-            { sbbAccountId: debitSbbId, debit: params.amount, credit: 0, memo: desc },
-            { sbbAccountId: creditSbbId, debit: 0, credit: params.amount, memo: desc },
+            { sbbAccountId: dstMeta.id, debit: params.amount, credit: 0, memo: desc },
+            { sbbAccountId: srcMeta.id, debit: 0, credit: params.amount, memo: desc },
           ],
         },
       },

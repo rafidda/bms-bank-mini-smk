@@ -144,7 +144,7 @@ function getNavGroups(role: ClientUser["role"]): NavGroup[] {
       items: [
         { label: "Setoran Tunai", href: "/teller/setoran", icon: <ArrowDownLeft className="w-4 h-4" />, permission: "teller.deposit" },
         { label: "Penarikan Tunai", href: "/teller/penarikan", icon: <ArrowUpRight className="w-4 h-4" />, permission: "teller.withdrawal" },
-        { label: "Kas Bank Umum", href: "/teller/kas-bank", icon: <Building2 className="w-4 h-4" />, permission: "teller.bank_transfer" },
+        { label: "Mutasi Kas & SBB", href: "/teller/kas-bank", icon: <Building2 className="w-4 h-4" />, permission: "teller.bank_transfer" },
         { label: "Ajukan Jurnal Balik", href: "/teller/jurnal-balik", icon: <RotateCcw className="w-4 h-4" />, permission: "teller.reversals" },
       ],
     },
