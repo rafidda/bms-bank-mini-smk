@@ -54,8 +54,11 @@ export async function GET() {
   ]);
 
   const sbbMap = new Map(sbbBalances.map((s) => [s.code, s.balance]));
+  const assetAccounts = sbbBalances.filter((s) => s.category === "ASSET");
   const cashSchool = sbbMap.get("101") ?? 0;
-  const cashBank = sbbMap.get("102") ?? 0;
+  const nonCashAssets = assetAccounts.filter((s) => s.code !== "101");
+  const totalPlacements = nonCashAssets.reduce((sum, s) => sum + s.balance, 0);
+  const totalAssets = assetAccounts.reduce((sum, s) => sum + s.balance, 0);
   const suspenseRektup = sbbMap.get("209") ?? 0;
   const totalDpk = sbbBalances
     .filter((s) => s.category === "LIABILITY")
@@ -99,14 +102,21 @@ export async function GET() {
     summary: {
       totalDpk,
       cashSchool,
-      cashBank,
+      cashBank: totalPlacements,
+      totalPlacements,
+      placementCount: nonCashAssets.length,
       suspenseRektup,
-      totalAssets: cashSchool + cashBank,
+      totalAssets,
       totalTransactions: allTxsForTrend.length,
       pendingReversals,
       activeAccountsCount,
       totalCustomers,
     },
+    assetBreakdown: assetAccounts.map((a) => ({
+      code: a.code,
+      name: a.name,
+      balance: a.balance,
+    })),
     openDay,
     sbbBalances,
     monthlyTrend: Array.from(monthlyMap.values()),

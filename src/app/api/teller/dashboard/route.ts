@@ -10,14 +10,13 @@ export async function GET() {
   });
   if (!auth.user) return auth.response;
 
-  const [openDay, sbb101, sbb102, sbbBalances, pendingReversalsMine, pendingCloseAccounts] =
+  const [openDay, sbb101, sbbBalances, pendingReversalsMine, pendingCloseAccounts] =
     await Promise.all([
       prisma.businessDay.findFirst({
         where: { status: "OPEN" },
         orderBy: { businessDate: "desc" },
       }),
       getSbbBalanceByCode("101"),
-      getSbbBalanceByCode("102"),
       getAllSbbBalances(),
       prisma.reversalRequest.count({
         where: { requestedById: auth.user.id, status: "PENDING" },
@@ -53,10 +52,17 @@ export async function GET() {
     if (t.txType === "WITHDRAWAL") myWithdrawalTotal += Number(t.amount);
   }
 
+  const nonCashAssets = sbbBalances.filter(
+    (s) => s.category === "ASSET" && s.code !== "101"
+  );
+  const totalPlacements = nonCashAssets.reduce((sum, s) => sum + s.balance, 0);
+
   return NextResponse.json({
     openDay,
     cashSchool: sbb101.balance,
-    cashBank: sbb102.balance,
+    cashBank: totalPlacements,
+    totalPlacements,
+    placementCount: nonCashAssets.length,
     sbbBalances,
     myStats: {
       txCount: myTodayTxs.length,

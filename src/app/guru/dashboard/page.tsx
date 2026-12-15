@@ -30,12 +30,16 @@ interface GuruDash {
     totalDpk: number;
     cashSchool: number;
     cashBank: number;
+    totalPlacements?: number;
+    placementCount?: number;
+    totalAssets?: number;
     suspenseRektup: number;
     totalTransactions: number;
     pendingReversals: number;
     activeAccountsCount: number;
     totalCustomers: number;
   };
+  assetBreakdown?: { code: string; name: string; balance: number }[];
   monthlyTrend: { period: string; setoran: number; penarikan: number }[];
   dailyTrend: { period: string; setoran: number; penarikan: number }[];
   productBreakdown: { name: string; code: string; accounts: number; totalBalance: number }[];
@@ -56,6 +60,22 @@ interface GuruDash {
 }
 
 const PIE_COLORS = ["#0F766E", "#14B8A6", "#EAB308", "#0B3B36"];
+const ASSET_BAR_COLORS = [
+  "bg-tosca",
+  "bg-amber-400",
+  "bg-emerald-500",
+  "bg-sky-500",
+  "bg-teal-400",
+  "bg-indigo-400",
+];
+const ASSET_DOT_COLORS = [
+  "#0F766E",
+  "#FBBF24",
+  "#10B981",
+  "#0EA5E9",
+  "#2DD4BF",
+  "#818CF8",
+];
 
 export default function GuruDashboardPage() {
   const [data, setData] = useState<GuruDash | null>(null);
@@ -68,16 +88,22 @@ export default function GuruDashboardPage() {
       .catch(() => {});
   }, []);
 
-  const totalAssets = (data?.summary.cashSchool ?? 0) + (data?.summary.cashBank ?? 0);
-  const schoolPct = totalAssets > 0 ? Math.round(((data?.summary.cashSchool ?? 0) / totalAssets) * 100) : 0;
-  const bankPct = 100 - schoolPct;
+  const assetBreakdown = data?.assetBreakdown ?? [];
+  const totalPlacements = data?.summary.totalPlacements ?? data?.summary.cashBank ?? 0;
+  const placementCount =
+    data?.summary.placementCount ?? assetBreakdown.filter((a) => a.code !== "101").length;
+  const totalAssets =
+    data?.summary.totalAssets ?? (data?.summary.cashSchool ?? 0) + totalPlacements;
+  const schoolPct =
+    totalAssets > 0 ? Math.round(((data?.summary.cashSchool ?? 0) / totalAssets) * 100) : 0;
+  const placementPct = totalAssets > 0 ? Math.max(0, 100 - schoolPct) : 0;
   const chartData = trendMode === "monthly" ? data?.monthlyTrend ?? [] : data?.dailyTrend ?? [];
 
   return (
     <AppShell allowedRoles={["GURU_PEMBINA"]}>
       <PageHeader
         title="Dashboard Keuangan"
-        subtitle="Analisis dana tabungan 6 bulan, komposisi produk, dan likuiditas kas SMK XYZ"
+        subtitle="Analisis dana tabungan 6 bulan, komposisi produk, dan sebaran aktiva SBB SMK XYZ"
         action={
           data && data.summary.pendingReversals > 0 ? (
             <Link
@@ -102,14 +128,14 @@ export default function GuruDashboardPage() {
         <StatCard
           label="Kas Fisik Sekolah (101)"
           value={formatRupiah(data?.summary.cashSchool)}
-          subtext={`${schoolPct}% dari total aktiva kas`}
+          subtext={`${schoolPct}% dari total aktiva SBB`}
           icon={<CashStackIcon className="w-6 h-6" />}
           tone="emerald"
         />
         <StatCard
-          label="Penempatan Bank Umum (102)"
-          value={formatRupiah(data?.summary.cashBank)}
-          subtext={`${bankPct}% aman ditempatkan di bank`}
+          label="Total Penempatan Aktiva"
+          value={formatRupiah(totalPlacements)}
+          subtext={`${placementPct}% pada ${placementCount} akun SBB penempatan`}
           icon={<BankBuildingIcon className="w-6 h-6" />}
           tone="butter"
         />
@@ -122,28 +148,58 @@ export default function GuruDashboardPage() {
         />
       </div>
 
-      {/* Rasio Likuiditas Kas */}
+      {/* Distribusi Seluruh SBB Aktiva (Dinamis: 101, 102, 103, dst.) */}
       <div className="bg-white border border-mist rounded-xl p-5 mb-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-600">
-            Distribusi Penempatan Kas (Sekolah vs Bank Umum)
+            Distribusi Posisi Aktiva &amp; Penempatan SBB ({assetBreakdown.length} Akun Aktiva)
           </span>
-          <span className="text-xs text-slate-500 tabular-nums">
-            Sekolah {schoolPct}% · Bank Umum {bankPct}%
+          <span className="text-xs font-semibold text-slate-700 tabular-nums">
+            Total Aktiva: {formatRupiah(totalAssets)}
           </span>
         </div>
-        <div className="w-full h-3 rounded-full bg-butter-pastel overflow-hidden flex">
-          <div
-            style={{ width: `${schoolPct}%` }}
-            className="bg-tosca h-full transition-all duration-500"
-            title={`Kas Sekolah: ${schoolPct}%`}
-          />
-          <div
-            style={{ width: `${bankPct}%` }}
-            className="bg-amber-400 h-full transition-all duration-500"
-            title={`Bank Umum: ${bankPct}%`}
-          />
+        <div className="w-full h-3.5 rounded-full bg-cloud overflow-hidden flex">
+          {assetBreakdown.map((a, idx) => {
+            const pct = totalAssets > 0 ? (a.balance / totalAssets) * 100 : 0;
+            if (pct <= 0) return null;
+            return (
+              <div
+                key={a.code}
+                style={{ width: `${pct}%` }}
+                className={`${ASSET_BAR_COLORS[idx % ASSET_BAR_COLORS.length]} h-full transition-all duration-500`}
+                title={`${a.code} ${a.name}: ${formatRupiah(a.balance)} (${pct.toFixed(1)}%)`}
+              />
+            );
+          })}
         </div>
+        {assetBreakdown.length > 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 mt-3.5">
+            {assetBreakdown.map((a, idx) => {
+              const pct = totalAssets > 0 ? ((a.balance / totalAssets) * 100).toFixed(1) : "0.0";
+              return (
+                <div
+                  key={a.code}
+                  className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-cloud/70 border border-mist text-xs"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{ backgroundColor: ASSET_DOT_COLORS[idx % ASSET_DOT_COLORS.length] }}
+                    />
+                    <span className="font-mono font-semibold text-slate-700 shrink-0">{a.code}</span>
+                    <span className="truncate text-slate-600" title={a.name}>
+                      {a.name}
+                    </span>
+                  </div>
+                  <div className="text-right shrink-0 tabular-nums">
+                    <span className="font-semibold text-slate-900">{formatRupiah(a.balance)}</span>
+                    <span className="text-[11px] text-slate-500 ml-1">({pct}%)</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Grafik Interaktif */}

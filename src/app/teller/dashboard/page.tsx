@@ -17,6 +17,8 @@ import { formatDateTimeID, formatRupiah, txTypeLabel } from "@/lib/format";
 interface TellerDash {
   cashSchool: number;
   cashBank: number;
+  totalPlacements?: number;
+  placementCount?: number;
   sbbBalances: SbbBalanceItem[];
   myStats: {
     txCount: number;
@@ -67,7 +69,7 @@ export default function TellerDashboardPage() {
         <StatCard
           label="Kas Fisik Loket (101)"
           value={formatRupiah(data?.cashSchool)}
-          subtext={`Bank Umum (102): ${formatRupiah(data?.cashBank)}`}
+          subtext={`Penempatan SBB (${data?.placementCount ?? 1} akun): ${formatRupiah(data?.totalPlacements ?? data?.cashBank)}`}
           icon={<CashStackIcon className="w-6 h-6" />}
           tone="tosca"
         />
